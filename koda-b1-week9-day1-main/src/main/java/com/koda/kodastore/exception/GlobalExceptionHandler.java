@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
+import com.koda.kodastore.categories.exception.CategoryNotFoundException;
 import com.koda.kodastore.common.filter.CorrelationIdFilter;
 import com.koda.kodastore.product.exception.InvalidProductRequestException;
 import com.koda.kodastore.product.exception.ProductNotFoundException;
@@ -47,6 +48,12 @@ public class GlobalExceptionHandler {
                 return problem(
                                 HttpStatus.NOT_FOUND,
                                 e.getMessage());
+        }
+
+        @ExceptionHandler(CategoryNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleCategoryNotFound(
+                        CategoryNotFoundException e) {
+                return problem(HttpStatus.NOT_FOUND, e.getMessage());
         }
 
         @ExceptionHandler(InvalidProductRequestException.class)

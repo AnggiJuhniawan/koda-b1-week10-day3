@@ -2,11 +2,16 @@ package com.koda.kodastore.product.models;
 
 import java.math.BigDecimal;
 
+import com.koda.kodastore.categories.models.Category;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -16,11 +21,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Data
+@Getter
 @Table(name = "products")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product {
@@ -45,6 +50,10 @@ public class Product {
         @Column(name = "stock", nullable = false)
         private int stock;
 
+        @ManyToOne(fetch = FetchType.LAZY, optional = true)
+        @JoinColumn(name = "category_id", nullable = true)
+        private Category category;
+
         public Product(String name, BigDecimal price, int stock) {
                 updateDetails(name, price, stock);
         }
@@ -53,5 +62,9 @@ public class Product {
                 this.name = name;
                 this.price = price;
                 this.stock = stock;
+        }
+
+        public void assignCategory(Category category) {
+                this.category = category;
         }
 }
