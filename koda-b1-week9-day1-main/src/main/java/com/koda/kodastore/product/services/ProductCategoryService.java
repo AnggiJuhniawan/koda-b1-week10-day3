@@ -50,4 +50,5 @@ public class ProductCategoryService {
         Product product = requireProduct(productId);
         return ProductCategoryResponse.from(product);
     }
+
 }

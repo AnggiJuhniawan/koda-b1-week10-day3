@@ -1,0 +1,84 @@
+# Base URL Spring Boot.
+@baseUrl = http://localhost:9099
+
+# Sesuaikan dengan Category ID Electronics pada database.
+@categoryId = 1
+
+
+### TEST 01 - Advanced search tanpa filter
+GET {{baseUrl}}/api/v1/products/search
+
+
+### TEST 02 - Pagination halaman pertama
+GET {{baseUrl}}/api/v1/products/search?page=0&size=2
+
+
+### TEST 03 - Pagination halaman kedua
+GET {{baseUrl}}/api/v1/products/search?page=1&size=2
+
+
+### TEST 04 - Pencarian berdasarkan keyword
+GET {{baseUrl}}/api/v1/products/search?keyword=keyboard
+
+
+### TEST 05 - Case insensitive search
+GET {{baseUrl}}/api/v1/products/search?keyword=KEYBOARD
+
+
+### TEST 06 - Sorting berdasarkan harga termurah
+GET {{baseUrl}}/api/v1/products/search?sortBy=price&direction=ASC
+
+
+### TEST 07 - Sorting berdasarkan harga termahal
+GET {{baseUrl}}/api/v1/products/search?sortBy=price&direction=DESC
+
+
+### TEST 08 - Derived Query berdasarkan Category
+GET {{baseUrl}}/api/v1/products/by-category/{{categoryId}}?page=0&size=10
+
+
+### TEST 09 - JPQL filtering berdasarkan Category
+GET {{baseUrl}}/api/v1/products/search?categoryId={{categoryId}}
+
+
+### TEST 10 - Kombinasi filter dan sorting
+GET {{baseUrl}}/api/v1/products/search?keyword=key&categoryId={{categoryId}}&page=0&size=10&sortBy=price&direction=ASC
+
+
+### TEST 11 - Keyword tidak ditemukan
+GET {{baseUrl}}/api/v1/products/search?keyword=does-not-exist
+
+
+### TEST 12 - Category tidak ditemukan
+GET {{baseUrl}}/api/v1/products/search?categoryId=999999
+
+
+### TEST 13 - Page negatif
+GET {{baseUrl}}/api/v1/products/search?page=-1
+
+
+### TEST 14 - Size melebihi maksimum
+GET {{baseUrl}}/api/v1/products/search?size=1000000
+
+
+### TEST 15 - Size bernilai nol
+GET {{baseUrl}}/api/v1/products/search?size=0
+
+### TEST 16 - Property sorting tidak diperbolehkan
+GET {{baseUrl}}/api/v1/products/search?sortBy=category.unknownField
+
+
+### TEST 17 - Sorting direction tidak valid
+GET {{baseUrl}}/api/v1/products/search?direction=INVALID
+
+
+### TEST 18 - Category ID negatif
+GET {{baseUrl}}/api/v1/products/search?categoryId=-1
+
+
+### TEST 19 - Halaman melebihi total halaman
+GET {{baseUrl}}/api/v1/products/search?page=999&size=10
+
+
+### TEST 20 - Memastikan Cursor Pagination sebelumnya berjalan
+GET {{baseUrl}}/api/v1/products?afterId=0&size=10
