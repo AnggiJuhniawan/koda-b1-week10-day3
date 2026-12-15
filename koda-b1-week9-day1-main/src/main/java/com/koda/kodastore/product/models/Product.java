@@ -23,19 +23,23 @@ import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Getter
+@ToString(onlyExplicitlyIncluded = true)
 @Table(name = "products")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
+        @ToString.Include
         @Column(name = "id")
         private Long id;
 
         @NotBlank(message = "Product name is required")
         @Size(max = 120)
+        @ToString.Include
         @Column(name = "name", nullable = false, length = 120)
         private String name;
 

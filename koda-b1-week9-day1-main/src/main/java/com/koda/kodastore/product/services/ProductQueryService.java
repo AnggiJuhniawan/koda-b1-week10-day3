@@ -1,0 +1,101 @@
+package com.koda.kodastore.product.services;
+
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.koda.kodastore.common.aspect.TrackExecutionTime;
+import com.koda.kodastore.common.dtos.PageResponse;
+import com.koda.kodastore.product.config.ProductProperties;
+import com.koda.kodastore.product.dtos.ProductResponse;
+import com.koda.kodastore.product.exception.InvalidProductRequestException;
+import com.koda.kodastore.product.models.Product;
+import com.koda.kodastore.product.repositories.ProductRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional(readOnly = true)
+public class ProductQueryService {
+
+    private final ProductRepository repository;
+    private final ProductProperties properties;
+
+    private static final Set<String> SORTABLE_FIELDS = Set.of(
+            "id",
+            "name",
+            "price",
+            "stock");
+
+    private Pageable createPageable(
+            int page,
+            int size,
+            String sortBy,
+            Sort.Direction direction) {
+        if (page < 0) {
+            throw new InvalidProductRequestException(
+                    "Page must be greater than or equal to zero");
+        }
+
+        if (size < 1 || size > properties.maxPageSize()) {
+            throw new InvalidProductRequestException(
+                    "Page size must be between 1 and "
+                            + properties.maxPageSize());
+        }
+
+        if (sortBy == null || !SORTABLE_FIELDS.contains(sortBy)) {
+            throw new InvalidProductRequestException(
+                    "Unsupported sorting field");
+        }
+
+        if (direction == null) {
+            throw new InvalidProductRequestException(
+                    "Sorting direction is required");
+        }
+
+        Sort sort = Sort.by(direction, sortBy);
+
+        if (!"id".equals(sortBy)) {
+            sort = sort.and(Sort.by("id"));
+        }
+
+        return PageRequest.of(page, size, sort);
+    }
+
+    @TrackExecutionTime
+    public PageResponse<ProductResponse> findByCategory(
+            long categoryId,
+            int page,
+            int size) {
+        if (categoryId <= 0) {
+            throw new InvalidProductRequestException(
+                    "Category ID must be positive");
+        }
+
+        Pageable pageable = createPageable(
+                page,
+                size,
+                "id",
+                Sort.Direction.ASC);
+
+        log.debug(
+                "Finding products by categoryId={}, page={}, size={}",
+                categoryId,
+                page,
+                size);
+
+        Page<Product> result = repository.findByCategory_Id(categoryId, pageable);
+
+        Page<ProductResponse> response = result.map(ProductResponse::from);
+
+        return PageResponse.from(response);
+    }
+}

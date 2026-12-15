@@ -52,3 +52,15 @@ DELETE {{baseUrl}}/api/v1/products/4
 ### Check Export Feature
 GET {{baseUrl}}/api/v1/products/export/status
 Accept: application/json
+
+### EDIT CATEGORIES UNTUK PRODUCT
+PUT {{baseUrl}}/api/v1/products/1/category
+Content-Type: application/json
+
+{
+    "categoryId" : 1
+}
+
+### Ambil informasi Category dari Product
+GET {{baseUrl}}/api/v1/products/1/category
+Accept: application/json

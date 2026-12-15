@@ -2,8 +2,11 @@ package com.koda.kodastore.product.repositories;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.koda.kodastore.product.models.Product;
 
@@ -18,4 +21,40 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Select * from products where id > ? ORDER BY id ASC LIMIT ?
     List<Product> findByIdGreaterThanOrderByIdAsc(
             Long afterId, Pageable pageable);
+
+    // Select * from products WHERE category_id = ?
+    // Order By id ASC
+    // LIMIT ? OFFSET ?;
+    Page<Product> findByCategory_Id(Long categoryId, Pageable pageable);
+
+    // Page<Product> findByNameContainingIgnoreCase(String keyword, Pageable
+    // pageable);
+
+    // Page<Product> findByStockGreaterThan(int stock, Pageable pageable);
+
+    // long countByCategory_id(Long categoryId);
+
+    // boolean existsByCategory_id(Long categoryId);
+
+    @Query(value = """
+            SELECT p
+            FROM Product p
+            LEFT JOIN p.category c
+            WHERE (:categoryId = 0 OR c.id = :categoryId)
+                AND (:keyword = ''
+                    OR LOCATE(LOWER(:keyword), LOWER(p.name)) > 0
+                )
+            """, countQuery = """
+            SELECT COUNT(p)
+            FROM Product p
+            LEFT JOIN p.category c
+            WHERE (:categoryId = 0 OR c.id = :categoryId)
+                AND (:keyword = ''
+                    OR LOCATE(LOWER(:keyword), LOWER(p.name)) > 0
+                )
+            """)
+    Page<Product> searchProducts(
+            @Param("categoryId") long categoryId,
+            @Param("keyword") String keyword,
+            Pageable pageable);
 }
