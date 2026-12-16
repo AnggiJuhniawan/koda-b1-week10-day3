@@ -79,15 +79,17 @@
 -- ANALYZE demo_product_index;
 -- DROP TABLE demo_product_index;
 
-SELECT
-    p.id,
-    p.name,
-    p.category_id,
-    c.name AS category_name
+-- SELECT
+--     p.id,
+--     p.name,
+--     p.category_id,
+--     c.name AS category_name
 
-FROM products p
+-- FROM products p
 
-LEFT JOIN categories c
-    ON p.category_id = c.id
+-- LEFT JOIN categories c
+--     ON p.category_id = c.id
 
-ORDER BY p.id;
+-- ORDER BY p.id;
+
+DELETE FROM flyway_schema_history WHERE version = '5';

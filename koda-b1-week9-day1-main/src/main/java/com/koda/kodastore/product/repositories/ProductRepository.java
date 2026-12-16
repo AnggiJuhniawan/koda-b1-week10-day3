@@ -7,11 +7,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.koda.kodastore.product.dtos.ProductCatalogResponse;
 import com.koda.kodastore.product.models.Product;
+
+import jakarta.persistence.LockModeType;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
     // Optional<Product> findById(long id);
@@ -80,6 +83,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findOneById(Long id);
 
     // DTO Projection
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = """
             SELECT new com.koda.kodastore.product.dtos.ProductCatalogResponse(
                 p.id, p.name, p.price,

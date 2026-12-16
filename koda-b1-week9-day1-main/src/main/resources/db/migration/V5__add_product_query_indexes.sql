@@ -1,2 +1,2 @@
 CREATE INDEX idx_product_category_id_id
-ON product(category_id, id);
+ON products(category_id, id);
