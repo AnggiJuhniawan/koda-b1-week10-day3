@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.koda.kodastore.common.aspect.TrackExecutionTime;
 import com.koda.kodastore.common.dtos.PageResponse;
 import com.koda.kodastore.product.config.ProductProperties;
+import com.koda.kodastore.product.dtos.ProductCatalogResponse;
 import com.koda.kodastore.product.dtos.ProductResponse;
 import com.koda.kodastore.product.exception.InvalidProductRequestException;
 import com.koda.kodastore.product.models.Product;
@@ -139,5 +140,46 @@ public class ProductQueryService {
                                 pageable);
                 return PageResponse.from(
                                 result.map(ProductResponse::from));
+        }
+
+        // LAZY N+1 QUERY PROBLEM
+        public PageResponse<ProductCatalogResponse> findCatalogLazy(
+                        int page, int size) {
+                var pageable = createPageable(page, size,
+                                "id",
+                                Sort.Direction.DESC);
+                var products = repository.findAll(pageable);
+                return PageResponse.from(
+                                products.map(ProductCatalogResponse::from));
+        }
+
+        // FETCh JOIN
+        @TrackExecutionTime
+        public PageResponse<ProductCatalogResponse> findCatalogFetchJoin(
+                        int page, int size) {
+                var pageable = createPageable(page, size,
+                                "id", Sort.Direction.DESC);
+                var products = repository.findCatalogWithFetchJoin(pageable);
+                return PageResponse.from(
+                                products.map(ProductCatalogResponse::from));
+        }
+
+        // ENTITY GRAPH
+        @TrackExecutionTime
+        public PageResponse<ProductCatalogResponse> findCatalogGraph(int page, int size) {
+                var pageable = createPageable(page, size,
+                                "id", Sort.Direction.DESC);
+                return PageResponse.from(
+                                repository.findAllBy(pageable)
+                                                .map(ProductCatalogResponse::from));
+        }
+
+        // DTO PROJECTION
+        @TrackExecutionTime
+        public PageResponse<ProductCatalogResponse> findCatalog(int page, int size) {
+                var pageable = createPageable(page, size,
+                                "id", Sort.Direction.DESC);
+                return PageResponse.from(
+                                repository.findCatalogProjection(pageable));
         }
 }

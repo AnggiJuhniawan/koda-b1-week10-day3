@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.koda.kodastore.common.dtos.PageResponse;
+import com.koda.kodastore.product.dtos.ProductCatalogResponse;
 import com.koda.kodastore.product.dtos.ProductResponse;
 import com.koda.kodastore.product.services.ProductQueryService;
 
@@ -56,5 +57,37 @@ public class ProductQueryController {
                 size,
                 sortBy,
                 direction);
+    }
+
+    @Operation(summary = "DEMO LAZY Product Catalog")
+    @GetMapping("/catalog/lazy")
+    public PageResponse<ProductCatalogResponse> findCatalogLazy(
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(100) int size) {
+        return service.findCatalogLazy(page, size);
+    }
+
+    @Operation(summary = "Find Catalog using FETCH JOIN")
+    @GetMapping("/catalog/fetch-join")
+    public PageResponse<ProductCatalogResponse> findCatalogFetchJoin(
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(100) int size) {
+        return service.findCatalogFetchJoin(page, size);
+    }
+
+    @Operation(summary = "Find Catalog using ENTITY GRAPH")
+    @GetMapping("/catalog/entity-graph")
+    public PageResponse<ProductCatalogResponse> findCatalogGraph(
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(100) int size) {
+        return service.findCatalogGraph(page, size);
+    }
+
+    @Operation(summary = "Find Product Catalog using DTO PROJECTION")
+    @GetMapping("/catalog")
+    public PageResponse<ProductCatalogResponse> findCatalog(
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(100) int size) {
+        return service.findCatalog(page, size);
     }
 }

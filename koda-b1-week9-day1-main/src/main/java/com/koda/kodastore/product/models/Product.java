@@ -37,9 +37,9 @@ public class Product {
         @Column(name = "id")
         private Long id;
 
+        @ToString.Include
         @NotBlank(message = "Product name is required")
         @Size(max = 120)
-        @ToString.Include
         @Column(name = "name", nullable = false, length = 120)
         private String name;
 

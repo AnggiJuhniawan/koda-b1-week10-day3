@@ -5,12 +5,24 @@
 @categoryId = 1
 
 
+### Test CATALOGLAZY
+GET {{baseUrl}}/api/v1/products/catalog/lazy?page=0&size=4
+
+### CATALOG FETCH JOIN
+GET {{baseUrl}}/api/v1/products/catalog/fetch-join?page=0&size=4
+
+### CATALOG ENTITY GRAPH
+GET {{baseUrl}}/api/v1/products/catalog/entity-graph?page=0&size=4
+
+### CATALOG DTO PROJECTION
+GET {{baseUrl}}/api/v1/products/catalog?page=0&size=4
+
 ### TEST 01 - Advanced search tanpa filter
 GET {{baseUrl}}/api/v1/products/search
 
 
 ### TEST 02 - Pagination halaman pertama
-GET {{baseUrl}}/api/v1/products/search?page=0&size=2
+GET {{baseUrl}}/api/v1/products/search?page=1&size=2
 
 
 ### TEST 03 - Pagination halaman kedua

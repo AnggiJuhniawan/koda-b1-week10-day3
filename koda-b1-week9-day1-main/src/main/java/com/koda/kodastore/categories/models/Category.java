@@ -1,5 +1,7 @@
 package com.koda.kodastore.categories.models;
 
+import org.hibernate.annotations.BatchSize;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,6 +16,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "categories")
+@BatchSize(size = 32)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Category {

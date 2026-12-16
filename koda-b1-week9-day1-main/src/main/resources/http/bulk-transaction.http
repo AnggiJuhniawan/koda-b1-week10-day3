@@ -1,0 +1,8 @@
+@baseUrl = http://localhost:9090/api/v1/products/bulk-category
+Content-Type: application/json
+
+PUT {{baseUrl}}
+{
+    productIds: [1,2],
+    categoryId: 2
+}
