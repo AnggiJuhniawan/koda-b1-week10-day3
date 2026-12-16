@@ -69,6 +69,8 @@ logging:
   level:
     root: INFO
     '[com.koda.kodastore]': INFO
+    '[org.hibernate.SQL]' : DEBUG
+    '[org.hibernate.orm.jdbc.bind]': 'OFF'
   
   pattern:
     level: "%5p [CorrelationId=%X{CorrelationId:-none}]"
