@@ -12,6 +12,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+// Kegagalan pemeriksaan status akun, misalnya disabled.
+import org.springframework.security.authentication.AccountStatusException;
+// Kegagalan infrastruktur saat memuat akun.
+import org.springframework.security.authentication.AuthenticationServiceException;
+// Kredensial salah atau identitas tidak dikenali.
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -111,10 +117,8 @@ public class GlobalExceptionHandler {
 
                 String sqlState = extractSqlState(e);
 
-                log.warn(
-                                "Database integrity violation: sqlState={}",
-                                sqlState,
-                                e);
+                // Di handleDataIntegrity, setelah String sqlState = extractSqlState(e).
+                log.warn("Database integrity violation: sqlState={}", sqlState);
 
                 if ("23503".equals(sqlState)) {
                         return problem(
@@ -137,7 +141,8 @@ public class GlobalExceptionHandler {
         public ResponseEntity<ProblemDetail> handleDatabaseError(
                         DataAccessException e) {
 
-                log.error("Database operation failed", e);
+                // Di handleDatabaseError, batasi informasi yang tercetak pada log latihan.
+                log.error("Database operation failed: {}", e.getClass().getSimpleName());
 
                 return problem(
                                 HttpStatus.INTERNAL_SERVER_ERROR,
@@ -148,11 +153,28 @@ public class GlobalExceptionHandler {
         public ResponseEntity<ProblemDetail> handleTransactionError(
                         TransactionException e) {
 
-                log.error("Database transaction failed", e);
+                // Di handleTransactionError, hindari menyalin isi exception driver ke layar.
+                log.error("Database transaction failed: {}", e.getClass().getSimpleName());
 
                 return problem(
                                 HttpStatus.INTERNAL_SERVER_ERROR,
                                 "Unable to complete the transaction");
+        }
+
+        // Satukan akun nonaktif dan kredensial salah agar responsnya seragam.
+        @ExceptionHandler({ BadCredentialsException.class, AccountStatusException.class })
+        // Gunakan pembuat ProblemDetail yang sudah ada di kelas ini.
+        public ResponseEntity<ProblemDetail> handleLoginFailure() {
+                // Hindari mengonfirmasi apakah alamat email terdaftar.
+                return problem(HttpStatus.UNAUTHORIZED, "Login gagal. Periksa email dan password.");
+        }
+
+        // Kegagalan memuat data akun berbeda dari password salah.
+        @ExceptionHandler(AuthenticationServiceException.class)
+        // Jangan teruskan detail exception internal ke client.
+        public ResponseEntity<ProblemDetail> handleLoginUnavailable() {
+                // Beri tahu client bahwa pemeriksaan belum dapat dilakukan.
+                return problem(HttpStatus.SERVICE_UNAVAILABLE, "Layanan login belum tersedia.");
         }
 
         private String extractSqlState(Throwable exception) {

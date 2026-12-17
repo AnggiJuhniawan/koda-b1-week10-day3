@@ -34,7 +34,7 @@ public class TokenService {
                 .issuedAt(now)
                 .expiresAt(now.plus(lifetime))
                 .claim("roles", principal.getRoleCodes()).build();
-        var parameters = JwtEncoderParameters.from(claims);
+        var parameters = JwtEncoderParameters.from(header, claims);
         var token = encoder.encode(parameters).getTokenValue();
         return new TokenResponse(token, "Bearer", lifetime.toSeconds());
     }

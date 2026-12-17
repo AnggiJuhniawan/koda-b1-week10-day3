@@ -38,8 +38,7 @@ public class AppUser {
 
     @Getter(AccessLevel.NONE)
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
-    @JoinColumn(name = "role_code")
+    @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_code"))
     private Set<Role> roles = new HashSet<>();
 
     public AppUser(String email, String hash, Role initiaRole) {
