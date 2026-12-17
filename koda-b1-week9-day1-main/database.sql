@@ -92,4 +92,4 @@
 
 -- ORDER BY p.id;
 
-DELETE FROM flyway_schema_history WHERE version = '6';
+DELETE FROM flyway_schema_history WHERE version = '7';

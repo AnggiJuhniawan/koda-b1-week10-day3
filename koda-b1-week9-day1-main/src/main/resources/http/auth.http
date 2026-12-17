@@ -7,7 +7,7 @@ POST {{api}}/auth/register
 Content-Type: application/json
 
 {
-  "email": "admin1@gmail.com",
+  "email": "admins@gmail.com",
   "password": "@appDEV1234!!!!!!!"
 }
 

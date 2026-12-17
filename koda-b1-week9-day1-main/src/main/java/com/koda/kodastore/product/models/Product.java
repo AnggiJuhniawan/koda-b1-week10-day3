@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
@@ -53,6 +54,10 @@ public class Product {
         @Max(1_000_000)
         @Column(name = "stock", nullable = false)
         private int stock;
+
+        @Version
+        @Column(name = "version", nullable = false)
+        private Long version;
 
         @ManyToOne(fetch = FetchType.LAZY, optional = true)
         @JoinColumn(name = "category_id", nullable = true)

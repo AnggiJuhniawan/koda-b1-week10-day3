@@ -76,6 +76,9 @@ logging:
     level: "%5p [CorrelationId=%X{CorrelationId:-none}]"
     
 kodastore:
+  reservation:
+    job-enabled: true
+    delay-ms: 15000
   product:
     min-price: 1000
     max-page-size: 100

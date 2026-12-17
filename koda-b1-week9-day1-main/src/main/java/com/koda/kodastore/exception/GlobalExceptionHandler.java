@@ -8,6 +8,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -29,6 +30,8 @@ import com.koda.kodastore.common.filter.CorrelationIdFilter;
 import com.koda.kodastore.product.exception.InvalidProductRequestException;
 import com.koda.kodastore.product.exception.ProductNotFoundException;
 import com.koda.kodastore.product.exception.ProductRuleViolationException;
+import com.koda.kodastore.reservation.exception.ReservationConflicException;
+import com.koda.kodastore.reservation.exception.ReservationNotFoundException;
 import com.koda.kodastore.storage.exception.AttachmentException;
 
 import lombok.extern.slf4j.Slf4j;
@@ -148,6 +151,23 @@ public class GlobalExceptionHandler {
                                 HttpStatus.INTERNAL_SERVER_ERROR,
                                 "Unable to complete the database operation");
         }
+
+        // ReservationStock
+        @ExceptionHandler(ReservationConflicException.class)
+        public ResponseEntity<ProblemDetail> handleStockConflict(ReservationConflicException e) {
+                return problem(HttpStatus.CONFLICT, e.getMessage());
+        }
+
+        @ExceptionHandler(ReservationNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handleMissingReservation(ReservationNotFoundException e) {
+                return problem(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+
+        @ExceptionHandler(OptimisticLockingFailureException.class)
+        public ResponseEntity<ProblemDetail> handleStaleVersion() {
+                return problem(HttpStatus.CONFLICT, "Data sudah berubah. Muat ulang sebelum menyimpan");
+        }
+        // End ReservationStock
 
         @ExceptionHandler(TransactionException.class)
         public ResponseEntity<ProblemDetail> handleTransactionError(

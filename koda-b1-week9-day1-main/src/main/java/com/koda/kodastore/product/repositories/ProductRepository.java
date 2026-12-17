@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -96,4 +97,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             FROM Product p
             """)
     Page<ProductCatalogResponse> findCatalogProjection(Pageable pageable);
+
+    @Modifying
+    @Query("update Product p " +
+            "set p.stock = p.stock - :qty, p.version = p.version + 1 "
+            + "where p.id = :id and :qty > 0 and p.stock >= :qty")
+    int reserveIfAvailable(@Param("id") long id, @Param("qty") int quantity);
+
+    @Modifying
+    @Query("update Product p " +
+            "set p.stock = p.stock + :qty, p.version = p.version + 1 "
+            + "where p.id = :id and :qty > 0 and p.stock <= 1000000 - :qty")
+    int restoreStock(@Param("id") long id, @Param("qty") int quantity);
 }
